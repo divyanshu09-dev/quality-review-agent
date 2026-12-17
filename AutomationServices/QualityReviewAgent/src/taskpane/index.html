@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Review (DEV)</title>
+    <link rel="icon" href="/quality_review_agent/favicon.ico">
+    <script>
+        (function () {
+            /* Last known Word/Office theme for this origin, so a dark pane does not flash white on load. */
+            try {
+                var stored = localStorage.getItem("qr_review_office_dark");
+                if (stored === "1") {
+                    document.documentElement.classList.add("qr-boot-dark");
+                    document.documentElement.style.colorScheme = "dark";
+                    return;
+                }
+                if (stored === "0") {
+                    document.documentElement.style.colorScheme = "light";
+                    return;
+                }
+            } catch (e) {}
+            try {
+                if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                    document.documentElement.classList.add("qr-boot-dark");
+                    document.documentElement.style.colorScheme = "dark";
+                }
+            } catch (e2) {}
+        })();
+    </script>
+    <style>
+        html.qr-boot-dark,
+        html.qr-boot-dark body {
+            background-color: #1b1b1b !important;
+            color-scheme: dark;
+        }
+        html.qr-boot-dark body { color: #edebe9; }
+    </style>
+    <!-- Same-origin Office.js avoids Edge tracking-prevention noise for appsforoffice.microsoft.com. -->
+    <script src="/quality_review_agent/assets/office-js/office.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>

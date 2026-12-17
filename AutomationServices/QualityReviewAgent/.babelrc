@@ -1,0 +1,6 @@
+{
+  "presets": [
+    ["@babel/preset-env", { "targets": { "chrome": "80", "edge": "80", "safari": "13" } }],
+    ["@babel/preset-react", { "runtime": "automatic" }]
+  ]
+}

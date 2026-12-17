@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in</title>
+</head>
+<body>
+  <p id="qrStatus">Redirecting to sign in&hellip;</p>
+  <script>
+    (function () {
+      // NOTE: no window.opener guard here. Office.context.ui.displayDialogAsync
+      // (used on Word Online) never sets window.opener - only plain
+      // window.open() popups do. Gating on window.opener made this page hang
+      // forever on Word Online since the script returned before ever running.
+
+      function hostKind() {
+        try {
+          var m = (window.location.search || '').match(/[?&]host=([^&]+)/);
+          if (m) {
+            var v = decodeURIComponent(m[1]).toLowerCase();
+            if (v === 'desktop' || v === 'online') return v;
+          }
+        } catch (e) {}
+        return 'desktop';
+      }
+
+      function notify(username) {
+        var payload = { type: 'qr_review_username', username: username };
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            var ch = new BroadcastChannel('qr_review_sso');
+            ch.postMessage(payload);
+            ch.close();
+          }
+        } catch (e) {}
+        try {
+          if (window.opener) {
+            window.opener.postMessage(payload, window.location.origin);
+          }
+        } catch (e2) {}
+        try { window.close(); } catch (e3) {}
+      }
+
+      var api = window.location.origin + '/quality_review_agent/api/get-current-user?host=' + encodeURIComponent(hostKind());
+
+      fetch(api, { method: 'GET', credentials: 'include', cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          console.log('[QR-sso_popup] get-current-user response:', d);
+          var u = d && d.success && d.username !== 'unknown' ? d.username : null;
+          if (u) {
+            console.log('[QR-sso_popup] already authenticated as', u, '- notifying and closing.');
+            notify(u);
+            return;
+          }
+          // Okta's SAML ACS is shared across all add-ins and always lands on
+          // /sso_login/ -> /tools, never back on our own sso-return bridge.
+          // /tools auto-includes every app's addin_sso_popup_complete.html
+          // (see AutomationServices/addin_bridges.py); this flag tells ours
+          // to actually run and broadcast the username once we land there.
+          try {
+            sessionStorage.setItem('qr_review_sso_pending', '1');
+            console.log('[QR-sso_popup] set qr_review_sso_pending=1, redirecting to sso-return.');
+          } catch (e) {
+            console.log('[QR-sso_popup] sessionStorage.setItem failed:', e && e.message);
+          }
+          window.location.href = '/quality_review_agent/sso-return/?host=' + encodeURIComponent(hostKind());
+        })
+        .catch(function () {
+          try { sessionStorage.setItem('qr_review_sso_pending', '1'); } catch (e) {}
+          window.location.href = '/quality_review_agent/sso-return/?host=' + encodeURIComponent(hostKind());
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.env
+
+# Node build toolchain
+node_modules/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local scratch
+uploads/
+out/
+.local/

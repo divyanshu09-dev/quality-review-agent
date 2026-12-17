@@ -1,0 +1,29 @@
+{
+  "name": "quality-review-agent-addin",
+  "version": "1.0.0",
+  "description": "Word add-in task pane for the CSR Quality Review Agent",
+  "private": true,
+  "scripts": {
+    "test:ui": "node --test tests/test_taskpane.mjs",
+    "build": "webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "watch": "webpack --mode development --watch"
+  },
+  "dependencies": {
+    "lucide-react": "^1.66.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.26.3",
+    "@xmldom/xmldom": "0.9.12",
+    "babel-loader": "^9.2.1",
+    "css-loader": "^7.1.2",
+    "html-webpack-plugin": "^5.6.3",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
+  }
+}

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+<Id>e45fef18-f47c-4e8c-a168-2b48ee6bd61b</Id>
+<Version>1.1.0.0</Version>
+<ProviderName>Gilead</ProviderName>
+<DefaultLocale>en-US</DefaultLocale>
+<DisplayName DefaultValue="Quality Review AI (LOCAL)"/>
+<Description DefaultValue="Unvalidated local pilot: AI-primary CSR review against source TFL evidence."/>
+<IconUrl DefaultValue="https://localhost:3003/quality_review_agent/assets/QR_icon_32.png"/>
+<HighResolutionIconUrl DefaultValue="https://localhost:3003/quality_review_agent/assets/QR_icon_80.png"/>
+<SupportUrl DefaultValue="https://localhost:3003/quality_review_agent/"/>
+<AppDomains>
+<AppDomain>https://localhost:3003</AppDomain>
+</AppDomains>
+<Hosts>
+<Host Name="Document"/>
+</Hosts>
+<Requirements>
+<Sets DefaultMinVersion="1.5">
+<Set Name="WordApi" MinVersion="1.5"/>
+</Sets>
+</Requirements>
+<DefaultSettings>
+<SourceLocation DefaultValue="https://localhost:3003/quality_review_agent/frontend/QR_form.html?review=2"/>
+</DefaultSettings>
+<Permissions>ReadWriteDocument</Permissions>
+<VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+<Requirements>
+<bt:Sets DefaultMinVersion="1.5">
+<bt:Set Name="WordApi" MinVersion="1.5"/>
+</bt:Sets>
+</Requirements>
+<Hosts>
+<Host xsi:type="Document">
+<DesktopFormFactor>
+<GetStarted>
+<Title resid="GetStarted.Title"/>
+<Description resid="GetStarted.Description"/>
+<LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+</GetStarted>
+<ExtensionPoint xsi:type="PrimaryCommandSurface">
+<OfficeTab id="TabHome">
+<Group id="QualityReviewGroup">
+<Label resid="GroupLabel"/>
+<Icon>
+<bt:Image size="16" resid="Icon.16x16"/>
+<bt:Image size="32" resid="Icon.32x32"/>
+<bt:Image size="80" resid="Icon.80x80"/>
+</Icon>
+<Control xsi:type="Button" id="ValidateButton">
+<Label resid="ButtonLabel"/>
+<Supertip>
+<Title resid="ButtonLabel"/>
+<Description resid="ButtonDesc"/>
+</Supertip>
+<Icon>
+<bt:Image size="16" resid="Icon.16x16"/>
+<bt:Image size="32" resid="Icon.32x32"/>
+<bt:Image size="80" resid="Icon.80x80"/>
+</Icon>
+<Action xsi:type="ShowTaskpane">
+<TaskpaneId>CSRLocalTaskPane</TaskpaneId>
+<SourceLocation resid="Taskpane.Url"/>
+<Title resid="ButtonLabel"/>
+</Action>
+</Control>
+</Group>
+</OfficeTab>
+</ExtensionPoint>
+</DesktopFormFactor>
+</Host>
+</Hosts>
+<Resources>
+<bt:Images>
+<bt:Image id="Icon.16x16" DefaultValue="https://localhost:3003/quality_review_agent/assets/QR_icon_16.png"/>
+<bt:Image id="Icon.32x32" DefaultValue="https://localhost:3003/quality_review_agent/assets/QR_icon_32.png"/>
+<bt:Image id="Icon.80x80" DefaultValue="https://localhost:3003/quality_review_agent/assets/QR_icon_80.png"/>
+</bt:Images>
+<bt:Urls>
+<bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:3003/quality_review_agent/frontend/QR_form.html?review=2"/>
+<bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3003/quality_review_agent/frontend/QR_form.html?review=2"/>
+</bt:Urls>
+<bt:ShortStrings>
+<bt:String id="GetStarted.Title" DefaultValue="Get started with local Quality Review"/>
+<bt:String id="GroupLabel" DefaultValue="Quality Review AI (LOCAL)"/>
+<bt:String id="ButtonLabel" DefaultValue="Review with AI (LOCAL)"/>
+</bt:ShortStrings>
+<bt:LongStrings>
+<bt:String id="GetStarted.Description" DefaultValue="Review the active document against selected reference PDFs."/>
+<bt:String id="ButtonDesc" DefaultValue="AI evidence review with Word comments"/>
+</bt:LongStrings>
+</Resources>
+</VersionOverrides>
+</OfficeApp>

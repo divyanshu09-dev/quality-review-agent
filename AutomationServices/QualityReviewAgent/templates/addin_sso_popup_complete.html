@@ -1,0 +1,71 @@
+{# After Quality Review SSO lands on /tools (shared Okta ACS target for all add-ins), notify Word task pane via BroadcastChannel / opener postMessage. #}
+<script>
+(function () {
+    function shouldRun() {
+        try {
+            if (sessionStorage.getItem('qr_review_sso_pending') === '1') return true;
+        } catch (e) {}
+        try {
+            var q = new URLSearchParams(window.location.search || '');
+            if (q.get('qr_sso') === '1') return true;
+        } catch (e2) {}
+        return false;
+    }
+    function notify(u) {
+        if (!u || u === 'unknown') return;
+        console.log('[QR-tools-bridge] notifying task pane, username:', u);
+        var payload = { type: 'qr_review_username', username: u };
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                var ch = new BroadcastChannel('qr_review_sso');
+                ch.postMessage(payload);
+                ch.close();
+                console.log('[QR-tools-bridge] posted to BroadcastChannel qr_review_sso');
+            }
+        } catch (e) {
+            console.log('[QR-tools-bridge] BroadcastChannel failed:', e && e.message);
+        }
+        try {
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage(payload, '*');
+            }
+        } catch (e2) {}
+        try {
+            sessionStorage.removeItem('qr_review_sso_pending');
+        } catch (e3) {}
+    }
+    function run() {
+        console.log('[QR-tools-bridge] /tools loaded, shouldRun():', shouldRun());
+        if (!shouldRun()) return;
+        fetch(window.location.origin + '/quality_review_agent/api/get-current-user', {
+            method: 'GET',
+            credentials: 'include',
+            cache: 'no-cache',
+        })
+            .then(function (r) {
+                return r.ok ? r.json() : null;
+            })
+            .then(function (d) {
+                console.log('[QR-tools-bridge] get-current-user response:', d);
+                if (d && d.success && d.username && d.username !== 'unknown') {
+                    notify(d.username);
+                } else {
+                    try {
+                        sessionStorage.removeItem('qr_review_sso_pending');
+                    } catch (e) {}
+                }
+            })
+            .catch(function (err) {
+                console.log('[QR-tools-bridge] fetch failed:', err && err.message);
+                try {
+                    sessionStorage.removeItem('qr_review_sso_pending');
+                } catch (e) {}
+            });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run);
+    } else {
+        run();
+    }
+})();
+</script>

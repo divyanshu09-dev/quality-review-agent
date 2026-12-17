@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign-in complete</title>
+  <script src="/quality_review_agent/assets/office-js/office.js"></script>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 2rem; color: #201f1e; }
+    p { font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <p id="qrSsoStatus">Finishing sign-in&hellip;</p>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('qrSsoStatus');
+
+      function hostKind() {
+        try {
+          var m = (window.location.search || '').match(/[?&]host=([^&]+)/);
+          if (m) {
+            var v = decodeURIComponent(m[1]).toLowerCase();
+            if (v === 'desktop' || v === 'online') return v;
+          }
+        } catch (e) {}
+        return 'desktop';
+      }
+
+      var api = window.location.origin +
+        '/quality_review_agent/api/get-current-user?host=' + encodeURIComponent(hostKind());
+
+      // Notify through every channel that might survive: the Office dialog
+      // bridge (Word Desktop), BroadcastChannel (same-origin panes) and
+      // window.opener (plain popup fallback).
+      function notify(username) {
+        if (!username || username === 'unknown') return false;
+        var payload = { type: 'qr_review_username', username: username };
+        try {
+          if (typeof Office !== 'undefined' && Office.context && Office.context.ui &&
+              typeof Office.context.ui.messageParent === 'function') {
+            Office.context.ui.messageParent(JSON.stringify(payload));
+          }
+        } catch (e) {}
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            var ch = new BroadcastChannel('qr_review_sso');
+            ch.postMessage(payload);
+            ch.close();
+          }
+        } catch (e2) {}
+        try {
+          if (window.opener && !window.opener.closed) {
+            window.opener.postMessage(payload, window.location.origin);
+          }
+        } catch (e3) {}
+        if (statusEl) statusEl.textContent = 'Signed in as ' + username + '. You can close this window.';
+        setTimeout(function () { try { window.close(); } catch (e4) {} }, 900);
+        return true;
+      }
+
+      function probe() {
+        return fetch(api, { method: 'GET', credentials: 'include', cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            return d && d.success && d.username && d.username !== 'unknown' ? d.username : null;
+          })
+          .catch(function () { return null; });
+      }
+
+      function run() {
+        probe().then(function (username) {
+          if (notify(username)) return;
+          // The SAML round-trip can land here before the session is committed;
+          // keep probing for up to a minute.
+          var attempts = 0;
+          var timer = setInterval(function () {
+            attempts += 1;
+            if (attempts > 120) {
+              clearInterval(timer);
+              if (statusEl) {
+                statusEl.textContent = 'Still waiting for your session. Close this window and try Sign In again.';
+              }
+              return;
+            }
+            probe().then(function (u) {
+              if (u) {
+                clearInterval(timer);
+                notify(u);
+              }
+            });
+          }, 500);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run);
+      } else {
+        run();
+      }
+      if (typeof Office !== 'undefined' && typeof Office.onReady === 'function') {
+        try { Office.onReady(function () { probe().then(notify); }); } catch (eR) {}
+      }
+    })();
+  </script>
+</body>
+</html>
